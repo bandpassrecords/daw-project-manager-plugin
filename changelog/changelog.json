@@ -13,6 +13,15 @@
   ],
   "releases": [
     {
+      "version": "0.1.2",
+      "date": "2026-12-02",
+      "highlights": {
+        "en": [
+          "Automatic captures now work with the DAW's cycle on: a take holds one pass of the cycle, and never replaces a longer capture of the whole song."
+        ]
+      }
+    },
+    {
       "version": "0.1.1",
       "date": "2026-10-30",
       "highlights": {
