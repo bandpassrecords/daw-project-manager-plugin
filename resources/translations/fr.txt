@@ -34,7 +34,7 @@ countries: fr be ca ch lu
 "Last capture: {time} ({length})" = "Dernière capture : {time} ({length})"
 "Last pass not kept: too short" = "Dernière lecture non conservée : trop courte"
 "Last pass not kept: shorter than the current capture" = "Dernière lecture non conservée : plus courte que la capture actuelle"
-"Last pass not kept: looped or rendered offline" = "Dernière lecture non conservée : en boucle ou rendu hors ligne"
+"Last pass not kept: rendered offline or interrupted" = "Dernière lecture non conservée : rendu hors ligne ou interrompue"
 "Last pass not kept: silent" = "Dernière lecture non conservée : silencieuse"
 "Last pass not kept: audio was lost" = "Dernière lecture non conservée : de l'audio a été perdu"
 "To-dos" = "Tâches"

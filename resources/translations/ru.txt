@@ -34,7 +34,7 @@ countries: ru by kz
 "Last capture: {time} ({length})" = "Последняя запись: {time} ({length})"
 "Last pass not kept: too short" = "Последний проход не сохранён: слишком короткий"
 "Last pass not kept: shorter than the current capture" = "Последний проход не сохранён: короче текущей записи"
-"Last pass not kept: looped or rendered offline" = "Последний проход не сохранён: цикл или офлайн-рендер"
+"Last pass not kept: rendered offline or interrupted" = "Последний проход не сохранён: офлайн-рендер или прерван"
 "Last pass not kept: silent" = "Последний проход не сохранён: тишина"
 "Last pass not kept: audio was lost" = "Последний проход не сохранён: часть звука потеряна"
 "To-dos" = "Задачи"

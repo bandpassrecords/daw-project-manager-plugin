@@ -444,7 +444,7 @@ void PluginEditor::refreshCaptureStatus()
             {
                 case TakeVerdict::discardTooShort:   status = TRANS ("Last pass not kept: too short"); break;
                 case TakeVerdict::discardNotBetter:  status = TRANS ("Last pass not kept: shorter than the current capture"); break;
-                case TakeVerdict::discardEnded:      status = TRANS ("Last pass not kept: looped or rendered offline"); break;
+                case TakeVerdict::discardEnded:      status = TRANS ("Last pass not kept: rendered offline or interrupted"); break;
                 case TakeVerdict::discardSilent:     status = TRANS ("Last pass not kept: silent"); break;
                 case TakeVerdict::discardIncomplete: status = TRANS ("Last pass not kept: audio was lost"); break;
                 case TakeVerdict::keep:              break;

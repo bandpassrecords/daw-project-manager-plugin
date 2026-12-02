@@ -89,6 +89,8 @@ void PluginProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::Midi
         testTransport.process (buffer, getSampleRate());
         transport.isPlaying = testTransport.isPlaying();
         transport.isLooping = testTransport.isLooping();
+        transport.hasPosition = true;
+        transport.position = testTransport.positionInSamples();
         playhead.store (testTransport.positionSeconds (getSampleRate()));
     }
     else if (auto* head = getPlayHead())
@@ -97,6 +99,11 @@ void PluginProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::Midi
         {
             transport.isPlaying = position->getIsPlaying();
             transport.isLooping = position->getIsLooping();
+            if (auto samples = position->getTimeInSamples())
+            {
+                transport.hasPosition = true;
+                transport.position = *samples;
+            }
             if (auto seconds = position->getTimeInSeconds())
                 playhead.store (*seconds);
         }

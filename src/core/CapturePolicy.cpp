@@ -7,6 +7,8 @@ void CapturePolicy::reset (double newSampleRate)
 {
     sampleRate = newSampleRate > 0 ? newSampleRate : 44100.0;
     state = State::idle;
+    hadPosition = false;
+    lastPosition = 0;
     manualTake = false;
     recorded = 0;
     silentRun = 0;
@@ -48,6 +50,13 @@ CaptureStep CapturePolicy::endTake (TakeEnd why, State next)
 
 CaptureStep CapturePolicy::process (const CaptureBlock& block)
 {
+    // Stopping forgets the playhead: playing again from earlier is a new
+    // pass, not the cycle going back.
+    const auto playingWithPosition = block.isPlaying && block.hasPosition;
+    const auto wentBack = playingWithPosition && hadPosition && block.position < lastPosition;
+    hadPosition = playingWithPosition;
+    lastPosition = block.position;
+
     if (block.mode != lastMode)
     {
         lastMode = block.mode;
@@ -101,7 +110,17 @@ CaptureStep CapturePolicy::process (const CaptureBlock& block)
         return stopOrEnd (TakeEnd::stopped, State::idle);
 
     if (block.isLooping)
-        return stopOrEnd (TakeEnd::looped, State::waitingForStop);
+    {
+        // Without a position there is no telling one pass of the cycle from
+        // the next, and a take would fill up with repeats of it.
+        if (! block.hasPosition)
+            return stopOrEnd (TakeEnd::looped, State::waitingForStop);
+
+        // Back at the cycle's start: the pass is over. A pass that never got
+        // a take started (silent so far) leaves the next one free to try.
+        if (wentBack && state == State::recording)
+            return endTake (TakeEnd::looped, State::waitingForStop);
+    }
 
     switch (state)
     {
@@ -143,12 +162,12 @@ TakeVerdict judgeTake (const TakeSummary& take, const LastCapture& last)
 {
     switch (take.end)
     {
-        case TakeEnd::looped:
         case TakeEnd::offline:
         case TakeEnd::modeChanged:
         case TakeEnd::none:
             return TakeVerdict::discardEnded;
 
+        case TakeEnd::looped:
         case TakeEnd::stopped:
         case TakeEnd::reachedMax:
         case TakeEnd::silence:

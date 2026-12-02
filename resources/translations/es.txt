@@ -34,7 +34,7 @@ countries: es mx ar co cl pe ve
 "Last capture: {time} ({length})" = "Última grabación: {time} ({length})"
 "Last pass not kept: too short" = "Última pasada descartada: demasiado corta"
 "Last pass not kept: shorter than the current capture" = "Última pasada descartada: más corta que la grabación actual"
-"Last pass not kept: looped or rendered offline" = "Última pasada descartada: en bucle o renderizada sin conexión"
+"Last pass not kept: rendered offline or interrupted" = "Última pasada descartada: renderizada sin conexión o interrumpida"
 "Last pass not kept: silent" = "Última pasada descartada: en silencio"
 "Last pass not kept: audio was lost" = "Última pasada descartada: se perdió audio"
 "To-dos" = "Tareas"

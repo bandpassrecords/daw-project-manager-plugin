@@ -34,7 +34,7 @@ countries: cn sg
 "Last capture: {time} ({length})" = "上次录音：{time}（{length}）"
 "Last pass not kept: too short" = "上次播放未保留：太短"
 "Last pass not kept: shorter than the current capture" = "上次播放未保留：比当前录音短"
-"Last pass not kept: looped or rendered offline" = "上次播放未保留：循环播放或离线渲染"
+"Last pass not kept: rendered offline or interrupted" = "上次播放未保留：离线渲染或被中断"
 "Last pass not kept: silent" = "上次播放未保留：无声"
 "Last pass not kept: audio was lost" = "上次播放未保留：音频丢失"
 "To-dos" = "待办事项"

@@ -19,7 +19,20 @@ void TestTransport::process (juce::AudioBuffer<float>& buffer, double sampleRate
         return;
 
     const auto numSamples = buffer.getNumSamples();
-    positionSamples.fetch_add (numSamples);
+    const auto loopEnd = (juce::int64) (loopSeconds * sampleRate);
+    const auto cycling = looping.load();
+
+    // A loop, not load-then-store: Rewind, pressed on the message thread
+    // meanwhile, must not be lost.
+    auto from = positionSamples.load();
+    juce::int64 to = 0;
+    do
+    {
+        to = from + numSamples;
+        if (cycling && from < loopEnd && to >= loopEnd)
+            to -= loopEnd;
+    }
+    while (! positionSamples.compare_exchange_weak (from, to));
 
     if (! toneOn.load())
         return;

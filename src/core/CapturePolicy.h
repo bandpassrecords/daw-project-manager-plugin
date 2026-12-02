@@ -12,7 +12,7 @@ enum class TakeEnd
     stopped,      // transport stopped
     reachedMax,   // the chosen length is full
     silence,      // the song ended and playback ran on in silence
-    looped,       // the host was cycling a loop: not a pre-listen of the song
+    looped,       // the host cycled back to the cycle's start: one pass ends there
     offline,      // an offline render (the app already picks up bounces)
     manualStop,
     modeChanged
@@ -22,8 +22,10 @@ enum class TakeEnd
 struct CaptureBlock
 {
     bool isPlaying = false;
-    bool isLooping = false;
+    bool isLooping = false;     // the host's cycle is on: says nothing about whether this pass reaches it
     bool isRealtime = true;
+    bool hasPosition = false;
+    juce::int64 position = 0;   // the playhead at the block's start, in samples
     float peak = 0.0f;          // linear, loudest sample of the block
     int numSamples = 0;
     CaptureMode mode = CaptureMode::automatic;
@@ -46,8 +48,12 @@ struct CaptureStep
     thread: no allocation, no locks, everything it needs passed in.
 
     Automatic mode records each playback pass from its first audible block,
-    up to the chosen length. A pass that cycles a loop, renders offline, or
-    stops short is left for judgeTake() to throw away.
+    up to the chosen length. With the host's cycle on, a pass ends where the
+    playhead goes back to the cycle's start (TakeEnd::looped): the flag alone
+    only says cycle is on, and in Cubase it is on all the time for some
+    people, whether playback reaches the cycle's end or not (issue #248 in
+    the app's repo). A pass that renders offline or stops short is left for
+    judgeTake() to throw away.
 */
 class CapturePolicy
 {
@@ -73,6 +79,8 @@ private:
     int samplesFor (const CaptureBlock& block) const;
 
     State state = State::idle;
+    bool hadPosition = false;           // the last block was playing, with a position
+    juce::int64 lastPosition = 0;
     CaptureMode lastMode = CaptureMode::automatic;
     bool manualTake = false;
     juce::int64 recorded = 0;
@@ -102,7 +110,7 @@ struct TakeSummary
 enum class TakeVerdict
 {
     keep,
-    discardEnded,       // looped, offline, mode changed
+    discardEnded,       // offline, mode changed
     discardIncomplete,  // audio was lost
     discardTooShort,
     discardSilent,
@@ -114,6 +122,8 @@ enum class TakeVerdict
     A manual take always replaces the last one. An automatic take replaces it
     when it filled the chosen length or is at least as long: working on the
     intro for twenty seconds shouldn't throw away a full minute of the song.
+    A pass that ended where the host cycled back is judged the same way, so
+    one pass of a cycled verse is kept until a longer pass comes along.
 */
 TakeVerdict judgeTake (const TakeSummary& take, const LastCapture& last);
 

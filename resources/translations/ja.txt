@@ -34,7 +34,7 @@ countries: jp
 "Last capture: {time} ({length})" = "前回の録音: {time} ({length})"
 "Last pass not kept: too short" = "前回の再生は保存されませんでした: 短すぎます"
 "Last pass not kept: shorter than the current capture" = "前回の再生は保存されませんでした: 現在の録音より短いです"
-"Last pass not kept: looped or rendered offline" = "前回の再生は保存されませんでした: ループ中またはオフラインレンダリング"
+"Last pass not kept: rendered offline or interrupted" = "前回の再生は保存されませんでした: オフラインレンダリングまたは中断"
 "Last pass not kept: silent" = "前回の再生は保存されませんでした: 無音です"
 "Last pass not kept: audio was lost" = "前回の再生は保存されませんでした: 音声が失われました"
 "To-dos" = "タスク"

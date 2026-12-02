@@ -265,8 +265,10 @@ Rules:
 - `supersedes` names the capture this one replaces, if the plugin made one
   before. The app goes by `capturedAt`, not by this: the newest capture wins.
 - `trigger` is `"auto"` (a playback pass) or `"manual"` (the Record button).
-- The plugin never records loops being cycled or offline renders: the app's
-  mixdown detection already covers bounces.
+- The plugin never records offline renders: the app's mixdown detection
+  already covers bounces. With the DAW's cycle on, a take ends where playback
+  goes back to the cycle's start, so it holds one pass, never the same bars
+  over and over.
 
 ## Presence and work sessions
 
