@@ -9,6 +9,9 @@ namespace dpm
 
 /** A pretend DAW for the Standalone build, which has no host around it:
     a transport to press Play on, a loop switch, and a test tone to record.
+    The loop is a cycle over the first loopSeconds, as a DAW's is: a pass
+    inside it goes back to the start at its end, one that started past it
+    plays on.
     Driven from the editor's test panel, read on the audio thread.
 
     Never used by the VST3/AU: there the host is the transport.
@@ -25,6 +28,7 @@ public:
     bool isLooping() const              { return looping.load(); }
     bool isToneOn() const               { return toneOn.load(); }
     double positionSeconds (double sampleRate) const;
+    juce::int64 positionInSamples() const { return positionSamples.load(); }
 
     /** Audio thread: moves the playhead on by one block when playing, and
         writes the test tone over the block when it's on. A stopped transport
@@ -35,6 +39,9 @@ public:
     /** -18 dBFS: clearly audible, comfortably below clipping. */
     static constexpr float toneGain = 0.125f;
     static constexpr double toneHz = 220.0;
+
+    /** Longer than the shortest automatic take, so a pass of it is kept. */
+    static constexpr double loopSeconds = 15.0;
 
 private:
     std::atomic<bool> playing { false }, looping { false }, toneOn { true };

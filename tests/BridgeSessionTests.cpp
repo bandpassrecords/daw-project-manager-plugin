@@ -359,9 +359,15 @@ TEST_CASE ("A worse take is deleted and the capture stays", "[session][capture]"
     CHECK (kept.existsAsFile());
     CHECK (f.session.state().lastCapture.seconds == 50.0);
 
-    const auto looped = f.take (60.0, TakeEnd::looped);
-    CHECK (f.session.handleFinishedTake (looped).verdict == TakeVerdict::discardEnded);
-    CHECK_FALSE (looped.file.exists());
+    const auto offline = f.take (60.0, TakeEnd::offline);
+    CHECK (f.session.handleFinishedTake (offline).verdict == TakeVerdict::discardEnded);
+    CHECK_FALSE (offline.file.exists());
+
+    // One pass of a cycle, as long as the capture: it takes over.
+    const auto pass = f.take (50.0, TakeEnd::looped);
+    CHECK (f.session.handleFinishedTake (pass).verdict == TakeVerdict::keep);
+    CHECK (f.session.state().lastCapture.seconds == 50.0);
+    CHECK_FALSE (kept.exists());
 }
 
 TEST_CASE ("Linking another project starts its captures afresh", "[session][capture]")

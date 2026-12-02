@@ -34,7 +34,7 @@ countries: br
 "Last capture: {time} ({length})" = "Última gravação: {time} ({length})"
 "Last pass not kept: too short" = "Última passagem descartada: curta demais"
 "Last pass not kept: shorter than the current capture" = "Última passagem descartada: mais curta que a gravação atual"
-"Last pass not kept: looped or rendered offline" = "Última passagem descartada: em loop ou renderizada offline"
+"Last pass not kept: rendered offline or interrupted" = "Última passagem descartada: renderizada offline ou interrompida"
 "Last pass not kept: silent" = "Última passagem descartada: em silêncio"
 "Last pass not kept: audio was lost" = "Última passagem descartada: áudio perdido"
 "To-dos" = "Tarefas"

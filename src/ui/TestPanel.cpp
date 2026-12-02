@@ -34,7 +34,7 @@ TestPanel::TestPanel (PluginProcessor& p) : processor (p)
     };
     rewindButton.setButtonText ("Rewind");
     rewindButton.onClick = [&transport] { transport.rewind(); };
-    loopToggle.setTooltip ("Pretend the DAW cycles a loop: an automatic capture is not kept.");
+    loopToggle.setTooltip ("Pretend the DAW cycles the first 15 seconds: a capture ends where it goes back to the start.");
     loopToggle.onClick = [this, &transport] { transport.setLooping (loopToggle.getToggleState()); };
     toneToggle.setTooltip ("Plays a quiet 220 Hz tone while the transport runs, for the capture to record.");
     toneToggle.setToggleState (transport.isToneOn(), juce::dontSendNotification);

@@ -25,6 +25,8 @@ struct TransportState
     bool isPlaying = false;
     bool isLooping = false;
     bool isRealtime = true;
+    bool hasPosition = false;
+    juce::int64 position = 0;   // the playhead, in samples
 };
 
 /** Records takes without ever blocking the audio thread.

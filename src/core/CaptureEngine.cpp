@@ -112,6 +112,8 @@ void CaptureEngine::process (const juce::AudioBuffer<float>& buffer, const Trans
     block.isPlaying = transport.isPlaying;
     block.isLooping = transport.isLooping;
     block.isRealtime = transport.isRealtime;
+    block.hasPosition = transport.hasPosition;
+    block.position = transport.position;
     block.peak = peak;
     block.numSamples = numSamples;
     block.mode = mode.load();

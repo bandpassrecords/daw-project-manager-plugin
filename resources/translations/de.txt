@@ -34,7 +34,7 @@ countries: de at ch li lu
 "Last capture: {time} ({length})" = "Letzte Aufnahme: {time} ({length})"
 "Last pass not kept: too short" = "Letzter Durchlauf verworfen: zu kurz"
 "Last pass not kept: shorter than the current capture" = "Letzter Durchlauf verworfen: kürzer als die aktuelle Aufnahme"
-"Last pass not kept: looped or rendered offline" = "Letzter Durchlauf verworfen: Schleife oder Offline-Rendering"
+"Last pass not kept: rendered offline or interrupted" = "Letzter Durchlauf verworfen: Offline-Rendering oder unterbrochen"
 "Last pass not kept: silent" = "Letzter Durchlauf verworfen: still"
 "Last pass not kept: audio was lost" = "Letzter Durchlauf verworfen: Audio ging verloren"
 "To-dos" = "Aufgaben"

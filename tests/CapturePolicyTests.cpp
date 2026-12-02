@@ -15,6 +15,9 @@ namespace
         CapturePolicy policy;
         CaptureMode mode = CaptureMode::automatic;
         int maxSeconds = 60;
+        bool cycleOn = false;           // the host's cycle switch, for every block
+        bool hasPosition = true;
+        juce::int64 position = 0;       // moves on a block per playing block; set it to jump
 
         Run() { policy.reset (rate); }
 
@@ -23,8 +26,12 @@ namespace
         {
             CaptureBlock b;
             b.isPlaying = playing;
-            b.isLooping = looping;
+            b.isLooping = looping || cycleOn;
             b.isRealtime = realtime;
+            b.hasPosition = hasPosition;
+            b.position = position;
+            if (playing)
+                position += block;
             b.peak = peak;
             b.numSamples = block;
             b.mode = mode;
@@ -127,15 +134,88 @@ TEST_CASE ("A quiet passage shorter than the silence limit doesn't end the take"
     CHECK (r.policy.isRecording());
 }
 
-TEST_CASE ("Cycling a loop ends the take as looped and starts no new one", "[policy]")
+TEST_CASE ("With the host's cycle on, playback is recorded as usual", "[policy][cycle]")
+{
+    // Issue #248 in the app's repo: Cubase says it is looping whenever the
+    // cycle is on, and the plugin recorded nothing at all.
+    Run r;
+    r.cycleOn = true;
+    CHECK (r.step (true, loud).startTake);
+    CHECK (r.play (30.0, loud) == TakeEnd::none);
+    CHECK (r.policy.isRecording());
+    CHECK (r.step (false, quiet).end == TakeEnd::stopped);
+}
+
+TEST_CASE ("Going back to the cycle's start ends the take, as one pass", "[policy][cycle]")
+{
+    Run r;
+    r.cycleOn = true;
+    juce::int64 written = 0;
+    r.position = 4000;                  // the cycle starts at 4 s
+    CHECK (r.play (12.0, loud, &written) == TakeEnd::none);
+
+    r.position = 4000;                  // the host cycles back
+    const auto wrap = r.step (true, loud);
+    CHECK (wrap.end == TakeEnd::looped);
+    CHECK (wrap.samplesToWrite == 0);
+    CHECK (written == 12000);
+
+    // The next passes repeat the same bars: no take until playback stops.
+    CHECK (r.play (12.0, loud) == TakeEnd::none);
+    CHECK_FALSE (r.policy.isRecording());
+    r.position = 4000;
+    CHECK_FALSE (r.step (true, loud).startTake);
+
+    r.step (false, quiet);
+    CHECK (r.step (true, loud).startTake);
+}
+
+TEST_CASE ("A pass that stayed silent leaves the next pass free to be recorded", "[policy][cycle]")
+{
+    Run r;
+    r.cycleOn = true;
+    r.play (8.0, quiet);
+    r.position = 0;
+    CHECK_FALSE (r.step (true, quiet).startTake);   // cycled back before any sound
+    CHECK (r.step (true, loud).startTake);          // the user unmutes the track
+    r.play (11.0, loud);
+    r.position = 0;
+    CHECK (r.step (true, loud).end == TakeEnd::looped);
+}
+
+TEST_CASE ("Playing again from earlier after stopping is not the cycle going back", "[policy][cycle]")
+{
+    Run r;
+    r.cycleOn = true;
+    r.position = 20000;
+    r.play (5.0, loud);
+    CHECK (r.step (false, quiet).end == TakeEnd::stopped);
+
+    r.position = 0;
+    CHECK (r.step (true, loud).startTake);
+    CHECK (r.play (5.0, loud) == TakeEnd::none);
+}
+
+TEST_CASE ("A jump back with the cycle off doesn't end the take", "[policy][cycle]")
 {
     Run r;
     r.play (5.0, loud);
+    r.position = 0;
+    CHECK (r.step (true, loud).end == TakeEnd::none);
+    CHECK (r.policy.isRecording());
+}
+
+TEST_CASE ("Without a playhead position, a cycling pass is not recorded", "[policy][cycle]")
+{
+    // Nothing tells one pass from the next: a take would fill up with repeats.
+    Run r;
+    r.hasPosition = false;
+    r.play (5.0, loud);                                 // cycle off: recorded
     CHECK (r.step (true, loud, true).end == TakeEnd::looped);
-    CHECK_FALSE (r.step (true, loud, false).startTake);   // still the same pass
+    CHECK_FALSE (r.step (true, loud, true).startTake);
 
     r.step (false, quiet);
-    CHECK_FALSE (r.step (true, loud, true).startTake);    // loop on from the start
+    CHECK_FALSE (r.step (true, loud, true).startTake);  // cycle on from the start
 }
 
 TEST_CASE ("Offline renders are not captured", "[policy]")
@@ -195,10 +275,22 @@ TEST_CASE ("Changing mode mid-take ends it; Off records nothing", "[policy]")
 
 // --- judgeTake ------------------------------------------------------------------
 
-TEST_CASE ("Looped, offline and interrupted takes are thrown away", "[judge]")
+TEST_CASE ("Offline and interrupted takes are thrown away", "[judge]")
 {
-    for (auto end : { TakeEnd::looped, TakeEnd::offline, TakeEnd::modeChanged })
+    for (auto end : { TakeEnd::offline, TakeEnd::modeChanged, TakeEnd::none })
         CHECK (judgeTake ({ 60.0, end, false, loud }, {}) == TakeVerdict::discardEnded);
+}
+
+TEST_CASE ("A pass that ended where the cycle went back is judged like any other", "[judge][cycle]")
+{
+    CHECK (judgeTake ({ 20.0, TakeEnd::looped, false, loud }, {}) == TakeVerdict::keep);
+    CHECK (judgeTake ({ minAutoSeconds - 1, TakeEnd::looped, false, loud }, {}) == TakeVerdict::discardTooShort);
+    CHECK (judgeTake ({ 20.0, TakeEnd::looped, false, 0.0001f }, {}) == TakeVerdict::discardSilent);
+
+    // One pass of a cycled verse never takes the place of a longer capture.
+    const LastCapture full { "captures/full.flac", 60.0, false, {} };
+    CHECK (judgeTake ({ 20.0, TakeEnd::looped, false, loud }, full) == TakeVerdict::discardNotBetter);
+    CHECK (judgeTake ({ 60.0, TakeEnd::looped, false, loud }, full) == TakeVerdict::keep);
 }
 
 TEST_CASE ("A take that lost audio is thrown away", "[judge]")

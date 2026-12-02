@@ -34,7 +34,7 @@ countries: it ch sm
 "Last capture: {time} ({length})" = "Ultima registrazione: {time} ({length})"
 "Last pass not kept: too short" = "Ultimo passaggio scartato: troppo breve"
 "Last pass not kept: shorter than the current capture" = "Ultimo passaggio scartato: più breve della registrazione attuale"
-"Last pass not kept: looped or rendered offline" = "Ultimo passaggio scartato: in loop o renderizzato offline"
+"Last pass not kept: rendered offline or interrupted" = "Ultimo passaggio scartato: renderizzato offline o interrotto"
 "Last pass not kept: silent" = "Ultimo passaggio scartato: silenzioso"
 "Last pass not kept: audio was lost" = "Ultimo passaggio scartato: audio perso"
 "To-dos" = "Attività"

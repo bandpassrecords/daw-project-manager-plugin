@@ -146,7 +146,8 @@ TEST_CASE ("A capture is written as the engine writes it and judged by the sessi
     CHECK (shortTake["file"].isVoid());
 
     CHECK (f.ok (R"({"cmd":"capture","seconds":12,"sampleRate":8000,"silent":true})")["verdict"].toString() == "discardSilent");
-    CHECK (f.ok (R"({"cmd":"capture","seconds":12,"sampleRate":8000,"end":"looped"})")["verdict"].toString() == "discardEnded");
+    CHECK (f.ok (R"({"cmd":"capture","seconds":12,"sampleRate":8000,"end":"offline"})")["verdict"].toString() == "discardEnded");
+    CHECK (f.ok (R"({"cmd":"capture","seconds":14,"sampleRate":8000,"end":"looped"})")["verdict"].toString() == "keep");
     CHECK (f.ok (R"({"cmd":"capture","seconds":4,"sampleRate":8000,"manual":true,"end":"manualStop"})")["verdict"].toString() == "keep");
 }
 
